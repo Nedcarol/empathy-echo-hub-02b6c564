@@ -1,9 +1,12 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
-import { Users, MessageCircle, Calendar, Lock, Globe, Heart, Search, Plus, Check } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+import { Users, MessageCircle, Calendar, Lock, Globe, Heart, Search, Plus, Check, LogIn } from "lucide-react";
 
 const allCircles = [
   {
@@ -14,7 +17,6 @@ const allCircles = [
     nextMeeting: "Tomorrow, 7 PM",
     type: "open",
     category: "Support",
-    joined: false,
   },
   {
     id: 2,
@@ -24,7 +26,6 @@ const allCircles = [
     nextMeeting: "Thursday, 6 PM",
     type: "open",
     category: "Growth",
-    joined: true,
   },
   {
     id: 3,
@@ -34,7 +35,6 @@ const allCircles = [
     nextMeeting: "Saturday, 10 AM",
     type: "open",
     category: "Life Stage",
-    joined: false,
   },
   {
     id: 4,
@@ -44,7 +44,6 @@ const allCircles = [
     nextMeeting: "Wednesday, 8 PM",
     type: "open",
     category: "Growth",
-    joined: false,
   },
   {
     id: 5,
@@ -54,7 +53,6 @@ const allCircles = [
     nextMeeting: "Friday, 6 PM",
     type: "private",
     category: "Support",
-    joined: false,
   },
   {
     id: 6,
@@ -64,7 +62,6 @@ const allCircles = [
     nextMeeting: "Sunday, 3 PM",
     type: "open",
     category: "Wellness",
-    joined: true,
   },
   {
     id: 7,
@@ -74,7 +71,6 @@ const allCircles = [
     nextMeeting: "Tuesday, 7 PM",
     type: "open",
     category: "Support",
-    joined: false,
   },
   {
     id: 8,
@@ -84,28 +80,78 @@ const allCircles = [
     nextMeeting: "Monday, 8 PM",
     type: "open",
     category: "Support",
-    joined: false,
   },
 ];
 
 const categories = ["All", "Support", "Growth", "Wellness", "Life Stage"];
 
 const CirclesPage = () => {
+  const { user } = useAuth();
+  const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
-  const [circles, setCircles] = useState(allCircles);
+  const [joinedCircles, setJoinedCircles] = useState<string[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const filteredCircles = circles.filter((circle) => {
+  useEffect(() => {
+    if (user) {
+      fetchJoinedCircles();
+    }
+  }, [user]);
+
+  const fetchJoinedCircles = async () => {
+    const { data } = await supabase
+      .from("user_circles")
+      .select("circle_name");
+    
+    if (data) {
+      setJoinedCircles(data.map((c) => c.circle_name));
+    }
+  };
+
+  const filteredCircles = allCircles.filter((circle) => {
     const matchesSearch = circle.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       circle.description.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesCategory = selectedCategory === "All" || circle.category === selectedCategory;
     return matchesSearch && matchesCategory;
   });
 
-  const toggleJoin = (id: number) => {
-    setCircles(circles.map(circle => 
-      circle.id === id ? { ...circle, joined: !circle.joined } : circle
-    ));
+  const toggleJoin = async (circleName: string) => {
+    if (!user) {
+      toast.error("Please sign in to join circles");
+      navigate("/auth");
+      return;
+    }
+
+    setIsLoading(true);
+    const isJoined = joinedCircles.includes(circleName);
+
+    if (isJoined) {
+      const { error } = await supabase
+        .from("user_circles")
+        .delete()
+        .eq("circle_name", circleName)
+        .eq("user_id", user.id);
+
+      if (error) {
+        toast.error("Failed to leave circle");
+      } else {
+        setJoinedCircles((prev) => prev.filter((c) => c !== circleName));
+        toast.success(`Left ${circleName}`);
+      }
+    } else {
+      const { error } = await supabase
+        .from("user_circles")
+        .insert({ user_id: user.id, circle_name: circleName });
+
+      if (error) {
+        toast.error("Failed to join circle");
+      } else {
+        setJoinedCircles((prev) => [...prev, circleName]);
+        toast.success(`Joined ${circleName}!`);
+      }
+    }
+    setIsLoading(false);
   };
 
   return (
@@ -164,64 +210,84 @@ const CirclesPage = () => {
           </div>
         </section>
 
+        {/* Auth Banner */}
+        {!user && (
+          <section className="py-4">
+            <div className="container mx-auto px-4">
+              <div className="max-w-2xl mx-auto bg-primary/5 rounded-xl p-4 flex items-center justify-between">
+                <p className="text-sm text-muted-foreground">
+                  Sign in to join circles and track your wellness journey
+                </p>
+                <Button variant="hero" size="sm" onClick={() => navigate("/auth")}>
+                  <LogIn className="w-4 h-4 mr-2" /> Sign In
+                </Button>
+              </div>
+            </div>
+          </section>
+        )}
+
         {/* Circles Grid */}
         <section className="py-12 md:py-16">
           <div className="container mx-auto px-4">
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredCircles.map((circle) => (
-                <div
-                  key={circle.id}
-                  className="group p-6 rounded-2xl bg-card border border-border hover:shadow-elevated transition-all duration-300"
-                >
-                  <div className="flex items-start justify-between mb-4">
-                    <div className="w-14 h-14 rounded-xl bg-gradient-primary flex items-center justify-center group-hover:scale-110 transition-transform">
-                      <Users className="w-7 h-7 text-primary-foreground" />
-                    </div>
-                    <span className={`flex items-center gap-1 text-xs px-2 py-1 rounded-full ${
-                      circle.type === "private" 
-                        ? "bg-muted text-muted-foreground" 
-                        : "bg-primary/10 text-primary"
-                    }`}>
-                      {circle.type === "private" ? <Lock className="w-3 h-3" /> : <Globe className="w-3 h-3" />}
-                      {circle.type === "private" ? "Private" : "Open"}
-                    </span>
-                  </div>
-                  
-                  <h3 className="font-display text-xl font-semibold mb-2 group-hover:text-primary transition-colors">
-                    {circle.name}
-                  </h3>
-                  <p className="text-muted-foreground text-sm leading-relaxed mb-4">
-                    {circle.description}
-                  </p>
-                  
-                  <div className="flex items-center gap-4 mb-5 text-sm text-muted-foreground">
-                    <span className="flex items-center gap-1">
-                      <MessageCircle className="w-4 h-4 text-primary" />
-                      {circle.members} members
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <Calendar className="w-4 h-4 text-primary" />
-                      {circle.nextMeeting}
-                    </span>
-                  </div>
-                  
-                  <Button 
-                    variant={circle.joined ? "secondary" : "hero"} 
-                    className="w-full"
-                    onClick={() => toggleJoin(circle.id)}
+              {filteredCircles.map((circle) => {
+                const isJoined = joinedCircles.includes(circle.name);
+                return (
+                  <div
+                    key={circle.id}
+                    className="group p-6 rounded-2xl bg-card border border-border hover:shadow-elevated transition-all duration-300"
                   >
-                    {circle.joined ? (
-                      <>
-                        <Check className="w-4 h-4" /> Joined
-                      </>
-                    ) : (
-                      <>
-                        <Plus className="w-4 h-4" /> Join Circle
-                      </>
-                    )}
-                  </Button>
-                </div>
-              ))}
+                    <div className="flex items-start justify-between mb-4">
+                      <div className="w-14 h-14 rounded-xl bg-gradient-primary flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <Users className="w-7 h-7 text-primary-foreground" />
+                      </div>
+                      <span className={`flex items-center gap-1 text-xs px-2 py-1 rounded-full ${
+                        circle.type === "private" 
+                          ? "bg-muted text-muted-foreground" 
+                          : "bg-primary/10 text-primary"
+                      }`}>
+                        {circle.type === "private" ? <Lock className="w-3 h-3" /> : <Globe className="w-3 h-3" />}
+                        {circle.type === "private" ? "Private" : "Open"}
+                      </span>
+                    </div>
+                    
+                    <h3 className="font-display text-xl font-semibold mb-2 group-hover:text-primary transition-colors">
+                      {circle.name}
+                    </h3>
+                    <p className="text-muted-foreground text-sm leading-relaxed mb-4">
+                      {circle.description}
+                    </p>
+                    
+                    <div className="flex items-center gap-4 mb-5 text-sm text-muted-foreground">
+                      <span className="flex items-center gap-1">
+                        <MessageCircle className="w-4 h-4 text-primary" />
+                        {circle.members} members
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <Calendar className="w-4 h-4 text-primary" />
+                        {circle.nextMeeting}
+                      </span>
+                    </div>
+                    
+                    <Button 
+                      variant={isJoined ? "secondary" : "hero"} 
+                      className="w-full"
+                      onClick={() => toggleJoin(circle.name)}
+                      disabled={isLoading}
+                    >
+                      {isJoined ? (
+                        <>
+                          <Check className="w-4 h-4" /> Joined
+                        </>
+                      ) : (
+                        <>
+                          <Plus className="w-4 h-4" /> Join Circle
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                );
+              })}
             </div>
 
             {filteredCircles.length === 0 && (
