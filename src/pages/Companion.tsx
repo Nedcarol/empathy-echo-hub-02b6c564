@@ -1,63 +1,144 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
+import { useAuth } from "@/contexts/AuthContext";
+import { useNavigate } from "react-router-dom";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
-import { Send, Bot, User, Sparkles } from "lucide-react";
+import { Send, Bot, User, Sparkles, LogIn } from "lucide-react";
+import { toast } from "sonner";
 
 interface Message {
-  id: number;
-  role: "user" | "ai";
+  id: string;
+  role: "user" | "assistant";
   content: string;
-  timestamp: Date;
 }
 
-const initialMessages: Message[] = [
-  {
-    id: 1,
-    role: "ai",
-    content: "Hello, beautiful soul. I'm here to listen and support you. This is a safe, judgment-free space where you can share whatever is on your heart. How are you feeling today?",
-    timestamp: new Date(),
-  },
-];
-
 const Companion = () => {
-  const [messages, setMessages] = useState<Message[]>(initialMessages);
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [messages, setMessages] = useState<Message[]>([
+    {
+      id: "welcome",
+      role: "assistant",
+      content: "Hello, beautiful soul. I'm here to listen and support you. This is a safe, judgment-free space where you can share whatever is on your heart. How are you feeling today?",
+    },
+  ]);
   const [inputValue, setInputValue] = useState("");
-  const [isTyping, setIsTyping] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleSend = () => {
-    if (!inputValue.trim()) return;
+  const streamChat = useCallback(async (
+    userMessages: Message[],
+    onDelta: (text: string) => void,
+    onDone: () => void
+  ) => {
+    const response = await fetch(
+      `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-companion`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+        },
+        body: JSON.stringify({
+          messages: userMessages.map((m) => ({ role: m.role, content: m.content })),
+        }),
+      }
+    );
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      if (response.status === 429) {
+        throw new Error(errorData.error || "Rate limit exceeded. Please wait a moment.");
+      }
+      if (response.status === 402) {
+        throw new Error(errorData.error || "Service temporarily unavailable.");
+      }
+      throw new Error(errorData.error || "Failed to connect to AI companion");
+    }
+
+    if (!response.body) {
+      throw new Error("No response body");
+    }
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      buffer += decoder.decode(value, { stream: true });
+
+      let newlineIndex: number;
+      while ((newlineIndex = buffer.indexOf("\n")) !== -1) {
+        let line = buffer.slice(0, newlineIndex);
+        buffer = buffer.slice(newlineIndex + 1);
+
+        if (line.endsWith("\r")) line = line.slice(0, -1);
+        if (line.startsWith(":") || line.trim() === "") continue;
+        if (!line.startsWith("data: ")) continue;
+
+        const jsonStr = line.slice(6).trim();
+        if (jsonStr === "[DONE]") break;
+
+        try {
+          const parsed = JSON.parse(jsonStr);
+          const content = parsed.choices?.[0]?.delta?.content;
+          if (content) onDelta(content);
+        } catch {
+          buffer = line + "\n" + buffer;
+          break;
+        }
+      }
+    }
+
+    onDone();
+  }, []);
+
+  const handleSend = async () => {
+    if (!inputValue.trim() || isLoading) return;
 
     const userMessage: Message = {
-      id: messages.length + 1,
+      id: Date.now().toString(),
       role: "user",
       content: inputValue,
-      timestamp: new Date(),
     };
 
-    setMessages([...messages, userMessage]);
+    const newMessages = [...messages, userMessage];
+    setMessages(newMessages);
     setInputValue("");
-    setIsTyping(true);
+    setIsLoading(true);
 
-    // Simulate AI response
-    setTimeout(() => {
-      const aiResponses = [
-        "Thank you for sharing that with me. It takes courage to open up about your feelings. What you're experiencing is valid, and I want you to know that you're not alone in this.",
-        "I hear you, and I appreciate you trusting me with your thoughts. Many women in our community have shared similar experiences. Would you like to explore some coping strategies together?",
-        "Your feelings matter, and it's okay to take things one step at a time. Let's breathe together for a moment. What would bring you a little peace right now?",
-        "I'm here for you, sister. Sometimes just naming what we feel can help lighten the load. Is there anything specific you'd like to talk through?",
-      ];
+    let assistantContent = "";
 
-      const aiMessage: Message = {
-        id: messages.length + 2,
-        role: "ai",
-        content: aiResponses[Math.floor(Math.random() * aiResponses.length)],
-        timestamp: new Date(),
-      };
+    const updateAssistant = (chunk: string) => {
+      assistantContent += chunk;
+      setMessages((prev) => {
+        const last = prev[prev.length - 1];
+        if (last?.role === "assistant" && last.id === "streaming") {
+          return prev.map((m, i) =>
+            i === prev.length - 1 ? { ...m, content: assistantContent } : m
+          );
+        }
+        return [...prev, { id: "streaming", role: "assistant", content: assistantContent }];
+      });
+    };
 
-      setMessages((prev) => [...prev, aiMessage]);
-      setIsTyping(false);
-    }, 1500);
+    try {
+      await streamChat(newMessages, updateAssistant, () => {
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === "streaming" ? { ...m, id: Date.now().toString() } : m
+          )
+        );
+        setIsLoading(false);
+      });
+    } catch (error) {
+      console.error("Chat error:", error);
+      toast.error(error instanceof Error ? error.message : "Failed to get response");
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -76,7 +157,7 @@ const Companion = () => {
               Your Safe Space to Share
             </h1>
             <p className="text-muted-foreground">
-              100% anonymous • Available 24/7 • Here to listen
+              100% anonymous • Available 24/7 • Powered by AI
             </p>
           </div>
 
@@ -90,27 +171,27 @@ const Companion = () => {
                   className={`flex gap-3 ${message.role === "user" ? "flex-row-reverse" : ""}`}
                 >
                   <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${
-                    message.role === "ai" 
+                    message.role === "assistant" 
                       ? "bg-gradient-primary" 
                       : "bg-secondary"
                   }`}>
-                    {message.role === "ai" ? (
+                    {message.role === "assistant" ? (
                       <Bot className="w-5 h-5 text-primary-foreground" />
                     ) : (
                       <User className="w-5 h-5 text-secondary-foreground" />
                     )}
                   </div>
                   <div className={`max-w-[80%] rounded-2xl p-4 ${
-                    message.role === "ai"
+                    message.role === "assistant"
                       ? "bg-muted"
                       : "bg-gradient-primary text-primary-foreground"
                   }`}>
-                    <p className="text-sm leading-relaxed">{message.content}</p>
+                    <p className="text-sm leading-relaxed whitespace-pre-wrap">{message.content}</p>
                   </div>
                 </div>
               ))}
 
-              {isTyping && (
+              {isLoading && messages[messages.length - 1]?.role !== "assistant" && (
                 <div className="flex gap-3">
                   <div className="w-10 h-10 rounded-full bg-gradient-primary flex items-center justify-center">
                     <Bot className="w-5 h-5 text-primary-foreground" />
@@ -134,16 +215,34 @@ const Companion = () => {
                   placeholder="Share what's on your mind..."
                   value={inputValue}
                   onChange={(e) => setInputValue(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && handleSend()}
-                  className="flex-1 h-12 px-4 rounded-xl bg-background border border-border focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                  onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && handleSend()}
+                  disabled={isLoading}
+                  className="flex-1 h-12 px-4 rounded-xl bg-background border border-border focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all disabled:opacity-50"
                 />
-                <Button variant="hero" size="icon" className="w-12 h-12" onClick={handleSend}>
+                <Button 
+                  variant="hero" 
+                  size="icon" 
+                  className="w-12 h-12" 
+                  onClick={handleSend}
+                  disabled={isLoading || !inputValue.trim()}
+                >
                   <Send className="w-5 h-5" />
                 </Button>
               </div>
               <p className="text-xs text-muted-foreground text-center mt-3">
-                Your conversations are private and not stored. If you're in crisis, please reach out to a <a href="/crisis" className="text-primary hover:underline">crisis helpline</a>.
+                Your conversations are private. If you're in crisis, please reach out to a{" "}
+                <a href="/crisis" className="text-primary hover:underline">crisis helpline</a>.
               </p>
+              {!user && (
+                <div className="mt-3 p-3 rounded-xl bg-muted text-center">
+                  <p className="text-sm text-muted-foreground mb-2">
+                    Sign in to save your conversations and track your wellness journey
+                  </p>
+                  <Button variant="outline" size="sm" onClick={() => navigate("/auth")}>
+                    <LogIn className="w-4 h-4 mr-2" /> Sign In
+                  </Button>
+                </div>
+              )}
             </div>
           </div>
         </div>
