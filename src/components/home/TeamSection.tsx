@@ -1,8 +1,15 @@
+import { Linkedin, Twitter, Instagram } from "lucide-react";
+
 const founder = {
   initials: "NS",
   name: "Neddy Sigey",
   role: "Founder & CEO",
   description: "Full-stack digital marketer and passionate women's ambassador. A solo entrepreneur on a mission to create safe spaces for African women's mental wellness—because every woman deserves support, understanding, and a community that truly sees her.",
+  socials: {
+    linkedin: "https://linkedin.com/in/neddysigey",
+    twitter: "https://twitter.com/neddysigey",
+    instagram: "https://instagram.com/neddysigey",
+  },
 };
 
 const TeamSection = () => {
@@ -26,6 +33,38 @@ const TeamSection = () => {
             <h3 className="font-display text-2xl font-semibold mb-2">{founder.name}</h3>
             <p className="text-primary font-medium text-sm mb-4">{founder.role}</p>
             <p className="text-muted-foreground leading-relaxed">{founder.description}</p>
+            
+            {/* Social Links */}
+            <div className="flex justify-center gap-4 mt-6">
+              <a
+                href={founder.socials.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-10 h-10 rounded-full bg-muted flex items-center justify-center hover:bg-primary hover:text-primary-foreground transition-colors"
+                aria-label="LinkedIn"
+              >
+                <Linkedin className="w-5 h-5" />
+              </a>
+              <a
+                href={founder.socials.twitter}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-10 h-10 rounded-full bg-muted flex items-center justify-center hover:bg-primary hover:text-primary-foreground transition-colors"
+                aria-label="Twitter"
+              >
+                <Twitter className="w-5 h-5" />
+              </a>
+              <a
+                href={founder.socials.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-10 h-10 rounded-full bg-muted flex items-center justify-center hover:bg-primary hover:text-primary-foreground transition-colors"
+                aria-label="Instagram"
+              >
+                <Instagram className="w-5 h-5" />
+              </a>
+            </div>
+            
             <div className="mt-6 pt-6 border-t border-border">
               <p className="text-xs text-muted-foreground italic">
                 "I may not have a clinical background, but I have lived experience, empathy, and an unwavering commitment to creating change. Salama is proof that you don't need to be an expert to start a movement—you just need to care deeply."

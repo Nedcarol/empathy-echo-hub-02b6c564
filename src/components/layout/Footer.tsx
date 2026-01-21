@@ -1,5 +1,11 @@
 import { Link } from "react-router-dom";
-import { Heart, Mail, Phone } from "lucide-react";
+import { Heart, Mail, Phone, Linkedin, Twitter, Instagram } from "lucide-react";
+
+const socialLinks = [
+  { icon: Linkedin, href: "https://linkedin.com/company/salamacare", label: "LinkedIn" },
+  { icon: Twitter, href: "https://twitter.com/salamacare", label: "Twitter" },
+  { icon: Instagram, href: "https://instagram.com/salamacare", label: "Instagram" },
+];
 
 const Footer = () => {
   return (
@@ -17,6 +23,21 @@ const Footer = () => {
             <p className="text-muted-foreground text-sm leading-relaxed">
               A safe space for African women. You deserve to be heard, supported, and celebrated.
             </p>
+            {/* Social Links */}
+            <div className="flex gap-3 pt-2">
+              {socialLinks.map(({ icon: Icon, href, label }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-9 h-9 rounded-full bg-muted flex items-center justify-center hover:bg-primary hover:text-primary-foreground transition-colors"
+                  aria-label={label}
+                >
+                  <Icon className="w-4 h-4" />
+                </a>
+              ))}
+            </div>
           </div>
 
           {/* Quick Links */}
