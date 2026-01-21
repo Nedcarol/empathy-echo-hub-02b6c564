@@ -5,7 +5,9 @@ import MissionSection from "@/components/home/MissionSection";
 import TeamSection from "@/components/home/TeamSection";
 import CirclesPreview from "@/components/home/CirclesPreview";
 import ResourcesPreview from "@/components/home/ResourcesPreview";
+import CompanionCTA from "@/components/home/CompanionCTA";
 import CrisisSection from "@/components/home/CrisisSection";
+import ContactSection from "@/components/home/ContactSection";
 
 const Index = () => {
   return (
@@ -16,8 +18,10 @@ const Index = () => {
         <MissionSection />
         <CirclesPreview />
         <ResourcesPreview />
+        <CompanionCTA />
         <TeamSection />
         <CrisisSection />
+        <ContactSection />
       </main>
       <Footer />
     </div>
