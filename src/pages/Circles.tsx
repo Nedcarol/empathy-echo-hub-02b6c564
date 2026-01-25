@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Users, MessageCircle, Calendar, Lock, Globe, Heart, Search, Plus, Check, LogIn } from "lucide-react";
+import CircleChat from "@/components/circles/CircleChat";
 
 const allCircles = [
   {
@@ -92,6 +93,7 @@ const CirclesPage = () => {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [joinedCircles, setJoinedCircles] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [activeChat, setActiveChat] = useState<string | null>(null);
 
   useEffect(() => {
     if (user) {
@@ -269,22 +271,34 @@ const CirclesPage = () => {
                       </span>
                     </div>
                     
-                    <Button 
-                      variant={isJoined ? "secondary" : "hero"} 
-                      className="w-full"
-                      onClick={() => toggleJoin(circle.name)}
-                      disabled={isLoading}
-                    >
-                      {isJoined ? (
-                        <>
-                          <Check className="w-4 h-4" /> Joined
-                        </>
-                      ) : (
-                        <>
-                          <Plus className="w-4 h-4" /> Join Circle
-                        </>
+                    <div className="flex gap-2">
+                      <Button 
+                        variant={isJoined ? "secondary" : "hero"} 
+                        className="flex-1"
+                        onClick={() => toggleJoin(circle.name)}
+                        disabled={isLoading}
+                      >
+                        {isJoined ? (
+                          <>
+                            <Check className="w-4 h-4" /> Joined
+                          </>
+                        ) : (
+                          <>
+                            <Plus className="w-4 h-4" /> Join Circle
+                          </>
+                        )}
+                      </Button>
+                      {isJoined && (
+                        <Button
+                          variant="heroOutline"
+                          size="icon"
+                          onClick={() => setActiveChat(circle.name)}
+                          title="Open Chat"
+                        >
+                          <MessageCircle className="w-4 h-4" />
+                        </Button>
                       )}
-                    </Button>
+                    </div>
                   </div>
                 );
               })}
@@ -320,6 +334,11 @@ const CirclesPage = () => {
       </main>
       
       <Footer />
+
+      {/* Chat Modal */}
+      {activeChat && (
+        <CircleChat circleName={activeChat} onClose={() => setActiveChat(null)} />
+      )}
     </div>
   );
 };
