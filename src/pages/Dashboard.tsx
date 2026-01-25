@@ -18,10 +18,14 @@ import {
   Meh,
   Frown,
   Angry,
-  Laugh
+  Laugh,
+  Sparkles,
+  Wind
 } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from "recharts";
 import { format, subDays, startOfDay } from "date-fns";
+import AIInsights from "@/components/dashboard/AIInsights";
+import StreaksAndBadges from "@/components/dashboard/StreaksAndBadges";
 
 interface MoodEntry {
   id: string;
@@ -120,6 +124,10 @@ const Dashboard = () => {
       setSelectedMood(null);
       setMoodNotes("");
       fetchData();
+      // Update streak
+      if ((window as any).recordActivity) {
+        (window as any).recordActivity();
+      }
     }
     setIsSubmitting(false);
   };
@@ -287,8 +295,18 @@ const Dashboard = () => {
                 </div>
               )}
 
+              {/* AI Insights */}
+              <AIInsights moodEntries={moodEntries} journalEntries={journalEntries} />
+
+              {/* Streaks and Badges */}
+              <StreaksAndBadges 
+                moodCount={moodEntries.length} 
+                journalCount={journalEntries.length}
+                onStreakUpdate={fetchData}
+              />
+
               {/* Quick Actions */}
-              <div className="grid md:grid-cols-2 gap-4">
+              <div className="grid md:grid-cols-3 gap-4">
                 <button
                   onClick={() => setActiveTab("mood")}
                   className="bg-card rounded-2xl border border-border p-6 text-left hover:shadow-elevated transition-all group"
@@ -304,6 +322,14 @@ const Dashboard = () => {
                   <BookOpen className="w-8 h-8 text-primary mb-3 group-hover:scale-110 transition-transform" />
                   <h3 className="font-display text-lg font-semibold mb-1">Write in Journal</h3>
                   <p className="text-sm text-muted-foreground">Express your thoughts freely</p>
+                </button>
+                <button
+                  onClick={() => navigate("/meditation")}
+                  className="bg-card rounded-2xl border border-border p-6 text-left hover:shadow-elevated transition-all group"
+                >
+                  <Wind className="w-8 h-8 text-primary mb-3 group-hover:scale-110 transition-transform" />
+                  <h3 className="font-display text-lg font-semibold mb-1">Meditate</h3>
+                  <p className="text-sm text-muted-foreground">Guided breathing exercises</p>
                 </button>
               </div>
             </div>
