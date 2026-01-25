@@ -35,7 +35,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     // Send notification to admin
     const adminEmailResponse = await resend.emails.send({
-      from: "Salama Contact <onboarding@resend.dev>",
+      from: "Salama Contact <hello@salama.care>",
       to: ["hello@salama.care"],
       subject: `New Contact: ${subject}`,
       html: `
@@ -50,7 +50,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     // Send confirmation to user
     const userEmailResponse = await resend.emails.send({
-      from: "Salama <onboarding@resend.dev>",
+      from: "Salama <hello@salama.care>",
       to: [email],
       subject: "We received your message!",
       html: `
