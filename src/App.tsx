@@ -8,6 +8,7 @@ import Index from "./pages/Index";
 import About from "./pages/About";
 import Resources from "./pages/Resources";
 import Circles from "./pages/Circles";
+import Challenges from "./pages/Challenges";
 import Crisis from "./pages/Crisis";
 import Contact from "./pages/Contact";
 import Companion from "./pages/Companion";
@@ -30,6 +31,7 @@ const App = () => (
             <Route path="/about" element={<About />} />
             <Route path="/resources" element={<Resources />} />
             <Route path="/circles" element={<Circles />} />
+            <Route path="/challenges" element={<Challenges />} />
             <Route path="/crisis" element={<Crisis />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/companion" element={<Companion />} />
