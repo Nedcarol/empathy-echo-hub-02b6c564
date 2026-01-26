@@ -106,6 +106,42 @@ export type Database = {
         }
         Relationships: []
       }
+      notification_preferences: {
+        Row: {
+          challenge_updates: boolean
+          circle_notifications: boolean
+          created_at: string
+          id: string
+          reminder_time: string
+          streak_alerts: boolean
+          updated_at: string
+          user_id: string
+          wellness_reminders: boolean
+        }
+        Insert: {
+          challenge_updates?: boolean
+          circle_notifications?: boolean
+          created_at?: string
+          id?: string
+          reminder_time?: string
+          streak_alerts?: boolean
+          updated_at?: string
+          user_id: string
+          wellness_reminders?: boolean
+        }
+        Update: {
+          challenge_updates?: boolean
+          circle_notifications?: boolean
+          created_at?: string
+          id?: string
+          reminder_time?: string
+          streak_alerts?: boolean
+          updated_at?: string
+          user_id?: string
+          wellness_reminders?: boolean
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -136,6 +172,57 @@ export type Database = {
         }
         Relationships: []
       }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          p256dh: string
+          user_id: string
+        }
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          p256dh: string
+          user_id: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          p256dh?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_affirmations: {
+        Row: {
+          affirmation: string
+          generated_at: string
+          id: string
+          is_favorite: boolean
+          user_id: string
+        }
+        Insert: {
+          affirmation: string
+          generated_at?: string
+          id?: string
+          is_favorite?: boolean
+          user_id: string
+        }
+        Update: {
+          affirmation?: string
+          generated_at?: string
+          id?: string
+          is_favorite?: boolean
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_badges: {
         Row: {
           badge_name: string
@@ -159,6 +246,47 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      user_challenges: {
+        Row: {
+          challenge_id: string
+          completed_days: number
+          id: string
+          is_completed: boolean
+          joined_at: string
+          last_check_in: string | null
+          total_points: number
+          user_id: string
+        }
+        Insert: {
+          challenge_id: string
+          completed_days?: number
+          id?: string
+          is_completed?: boolean
+          joined_at?: string
+          last_check_in?: string | null
+          total_points?: number
+          user_id: string
+        }
+        Update: {
+          challenge_id?: string
+          completed_days?: number
+          id?: string
+          is_completed?: boolean
+          joined_at?: string
+          last_check_in?: string | null
+          total_points?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_challenges_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: false
+            referencedRelation: "wellness_challenges"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_circles: {
         Row: {
@@ -211,6 +339,48 @@ export type Database = {
           total_check_ins?: number
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      wellness_challenges: {
+        Row: {
+          badge_reward: string | null
+          challenge_type: string
+          created_at: string
+          description: string
+          duration_days: number
+          end_date: string | null
+          id: string
+          is_active: boolean
+          points_per_day: number
+          start_date: string | null
+          title: string
+        }
+        Insert: {
+          badge_reward?: string | null
+          challenge_type: string
+          created_at?: string
+          description: string
+          duration_days?: number
+          end_date?: string | null
+          id?: string
+          is_active?: boolean
+          points_per_day?: number
+          start_date?: string | null
+          title: string
+        }
+        Update: {
+          badge_reward?: string | null
+          challenge_type?: string
+          created_at?: string
+          description?: string
+          duration_days?: number
+          end_date?: string | null
+          id?: string
+          is_active?: boolean
+          points_per_day?: number
+          start_date?: string | null
+          title?: string
         }
         Relationships: []
       }
