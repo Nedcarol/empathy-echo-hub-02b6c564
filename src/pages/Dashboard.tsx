@@ -20,12 +20,18 @@ import {
   Angry,
   Laugh,
   Sparkles,
-  Wind
+  Wind,
+  Mic,
+  Trophy,
+  Settings
 } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from "recharts";
 import { format, subDays, startOfDay } from "date-fns";
 import AIInsights from "@/components/dashboard/AIInsights";
 import StreaksAndBadges from "@/components/dashboard/StreaksAndBadges";
+import DailyAffirmation from "@/components/dashboard/DailyAffirmation";
+import VoiceJournaling from "@/components/dashboard/VoiceJournaling";
+import NotificationSettings from "@/components/dashboard/NotificationSettings";
 
 interface MoodEntry {
   id: string;
@@ -59,7 +65,7 @@ const moodOptions = [
 const Dashboard = () => {
   const { user, isLoading: authLoading } = useAuth();
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState<"overview" | "mood" | "journal" | "circles">("overview");
+  const [activeTab, setActiveTab] = useState<"overview" | "mood" | "journal" | "circles" | "settings">("overview");
   const [moodEntries, setMoodEntries] = useState<MoodEntry[]>([]);
   const [journalEntries, setJournalEntries] = useState<JournalEntry[]>([]);
   const [userCircles, setUserCircles] = useState<UserCircle[]>([]);
@@ -68,6 +74,7 @@ const Dashboard = () => {
   const [journalTitle, setJournalTitle] = useState("");
   const [journalContent, setJournalContent] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showVoiceJournaling, setShowVoiceJournaling] = useState(false);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -177,7 +184,28 @@ const Dashboard = () => {
     { id: "mood" as const, label: "Mood", icon: Heart },
     { id: "journal" as const, label: "Journal", icon: BookOpen },
     { id: "circles" as const, label: "Circles", icon: Users },
+    { id: "settings" as const, label: "Settings", icon: Settings },
   ];
+
+  const handleVoiceTranscription = async (title: string, content: string) => {
+    if (!user) return;
+    setIsSubmitting(true);
+
+    const { error } = await supabase.from("journal_entries").insert({
+      user_id: user.id,
+      title,
+      content,
+    });
+
+    if (error) {
+      toast.error("Failed to save voice journal entry");
+    } else {
+      toast.success("Voice journal entry saved! 🎤");
+      setShowVoiceJournaling(false);
+      fetchData();
+    }
+    setIsSubmitting(false);
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -295,6 +323,9 @@ const Dashboard = () => {
                 </div>
               )}
 
+              {/* Daily Affirmation */}
+              <DailyAffirmation moodEntries={moodEntries} />
+
               {/* AI Insights */}
               <AIInsights moodEntries={moodEntries} journalEntries={journalEntries} />
 
@@ -322,6 +353,14 @@ const Dashboard = () => {
                   <BookOpen className="w-8 h-8 text-primary mb-3 group-hover:scale-110 transition-transform" />
                   <h3 className="font-display text-lg font-semibold mb-1">Write in Journal</h3>
                   <p className="text-sm text-muted-foreground">Express your thoughts freely</p>
+                </button>
+                <button
+                  onClick={() => navigate("/challenges")}
+                  className="bg-card rounded-2xl border border-border p-6 text-left hover:shadow-elevated transition-all group"
+                >
+                  <Trophy className="w-8 h-8 text-primary mb-3 group-hover:scale-110 transition-transform" />
+                  <h3 className="font-display text-lg font-semibold mb-1">Challenges</h3>
+                  <p className="text-sm text-muted-foreground">Join weekly wellness challenges</p>
                 </button>
                 <button
                   onClick={() => navigate("/meditation")}
@@ -412,41 +451,57 @@ const Dashboard = () => {
           {/* Journal Tab */}
           {activeTab === "journal" && (
             <div className="space-y-6">
-              <div className="bg-card rounded-2xl border border-border p-6">
-                <h3 className="font-display text-xl font-semibold mb-4">New Journal Entry</h3>
-                
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-medium mb-2">Title</label>
-                    <input
-                      type="text"
-                      value={journalTitle}
-                      onChange={(e) => setJournalTitle(e.target.value)}
-                      placeholder="Give your entry a title..."
-                      className="w-full h-12 px-4 rounded-xl bg-background border border-border focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
-                    />
+              {showVoiceJournaling ? (
+                <VoiceJournaling 
+                  onTranscription={handleVoiceTranscription}
+                  onCancel={() => setShowVoiceJournaling(false)}
+                />
+              ) : (
+                <div className="bg-card rounded-2xl border border-border p-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="font-display text-xl font-semibold">New Journal Entry</h3>
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => setShowVoiceJournaling(true)}
+                    >
+                      <Mic className="w-4 h-4 mr-2" /> Voice Entry
+                    </Button>
                   </div>
                   
-                  <div>
-                    <label className="block text-sm font-medium mb-2">What's on your mind?</label>
-                    <textarea
-                      value={journalContent}
-                      onChange={(e) => setJournalContent(e.target.value)}
-                      placeholder="Write freely... this is your safe space."
-                      className="w-full h-48 px-4 py-3 rounded-xl bg-background border border-border focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all resize-none"
-                    />
-                  </div>
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-sm font-medium mb-2">Title</label>
+                      <input
+                        type="text"
+                        value={journalTitle}
+                        onChange={(e) => setJournalTitle(e.target.value)}
+                        placeholder="Give your entry a title..."
+                        className="w-full h-12 px-4 rounded-xl bg-background border border-border focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                      />
+                    </div>
+                    
+                    <div>
+                      <label className="block text-sm font-medium mb-2">What's on your mind?</label>
+                      <textarea
+                        value={journalContent}
+                        onChange={(e) => setJournalContent(e.target.value)}
+                        placeholder="Write freely... this is your safe space."
+                        className="w-full h-48 px-4 py-3 rounded-xl bg-background border border-border focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all resize-none"
+                      />
+                    </div>
 
-                  <Button 
-                    variant="hero" 
-                    onClick={handleSaveJournal} 
-                    disabled={!journalTitle.trim() || !journalContent.trim() || isSubmitting}
-                    className="w-full"
-                  >
-                    <BookOpen className="w-5 h-5 mr-2" /> Save Entry
-                  </Button>
+                    <Button 
+                      variant="hero" 
+                      onClick={handleSaveJournal} 
+                      disabled={!journalTitle.trim() || !journalContent.trim() || isSubmitting}
+                      className="w-full"
+                    >
+                      <BookOpen className="w-5 h-5 mr-2" /> Save Entry
+                    </Button>
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* Past Entries */}
               <div className="bg-card rounded-2xl border border-border p-6">
@@ -512,6 +567,13 @@ const Dashboard = () => {
                   </div>
                 )}
               </div>
+            </div>
+          )}
+
+          {/* Settings Tab */}
+          {activeTab === "settings" && (
+            <div className="space-y-6 max-w-2xl">
+              <NotificationSettings />
             </div>
           )}
         </div>

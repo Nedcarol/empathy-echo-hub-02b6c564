@@ -1,1 +1,16 @@
 project_id = "oliyeelqoirphhifbrsy"
+
+[functions.analyze-mood]
+verify_jwt = false
+
+[functions.generate-affirmation]
+verify_jwt = false
+
+[functions.transcribe-audio]
+verify_jwt = false
+
+[functions.ai-companion]
+verify_jwt = false
+
+[functions.send-contact-email]
+verify_jwt = false
