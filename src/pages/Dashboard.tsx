@@ -32,6 +32,7 @@ import StreaksAndBadges from "@/components/dashboard/StreaksAndBadges";
 import DailyAffirmation from "@/components/dashboard/DailyAffirmation";
 import VoiceJournaling from "@/components/dashboard/VoiceJournaling";
 import NotificationSettings from "@/components/dashboard/NotificationSettings";
+import WeeklyReportSettings from "@/components/dashboard/WeeklyReportSettings";
 
 interface MoodEntry {
   id: string;
@@ -574,6 +575,7 @@ const Dashboard = () => {
           {activeTab === "settings" && (
             <div className="space-y-6 max-w-2xl">
               <NotificationSettings />
+              <WeeklyReportSettings />
             </div>
           )}
         </div>
