@@ -41,6 +41,228 @@ export type Database = {
         }
         Relationships: []
       }
+      confession_reports: {
+        Row: {
+          confession_id: string | null
+          created_at: string
+          id: string
+          reason: string
+          reporter_id: string
+          response_id: string | null
+        }
+        Insert: {
+          confession_id?: string | null
+          created_at?: string
+          id?: string
+          reason: string
+          reporter_id: string
+          response_id?: string | null
+        }
+        Update: {
+          confession_id?: string | null
+          created_at?: string
+          id?: string
+          reason?: string
+          reporter_id?: string
+          response_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "confession_reports_confession_id_fkey"
+            columns: ["confession_id"]
+            isOneToOne: false
+            referencedRelation: "confessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "confession_reports_response_id_fkey"
+            columns: ["response_id"]
+            isOneToOne: false
+            referencedRelation: "confession_responses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      confession_responses: {
+        Row: {
+          confession_id: string
+          content: string
+          created_at: string
+          id: string
+          is_anonymous: boolean
+          is_flagged: boolean
+          upvotes: number
+          user_id: string
+        }
+        Insert: {
+          confession_id: string
+          content: string
+          created_at?: string
+          id?: string
+          is_anonymous?: boolean
+          is_flagged?: boolean
+          upvotes?: number
+          user_id: string
+        }
+        Update: {
+          confession_id?: string
+          content?: string
+          created_at?: string
+          id?: string
+          is_anonymous?: boolean
+          is_flagged?: boolean
+          upvotes?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "confession_responses_confession_id_fkey"
+            columns: ["confession_id"]
+            isOneToOne: false
+            referencedRelation: "confessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      confession_upvotes: {
+        Row: {
+          confession_id: string
+          created_at: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          confession_id: string
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          confession_id?: string
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "confession_upvotes_confession_id_fkey"
+            columns: ["confession_id"]
+            isOneToOne: false
+            referencedRelation: "confessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      confessions: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          is_anonymous: boolean
+          is_flagged: boolean
+          is_hidden: boolean
+          upvotes: number
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          is_anonymous?: boolean
+          is_flagged?: boolean
+          is_hidden?: boolean
+          upvotes?: number
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          is_anonymous?: boolean
+          is_flagged?: boolean
+          is_hidden?: boolean
+          upvotes?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
+      donations: {
+        Row: {
+          amount: number
+          created_at: string
+          currency: string
+          id: string
+          is_anonymous: boolean
+          message: string | null
+          status: string
+          stripe_payment_intent_id: string | null
+          stripe_session_id: string | null
+          user_id: string | null
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          currency?: string
+          id?: string
+          is_anonymous?: boolean
+          message?: string | null
+          status?: string
+          stripe_payment_intent_id?: string | null
+          stripe_session_id?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          is_anonymous?: boolean
+          message?: string | null
+          status?: string
+          stripe_payment_intent_id?: string | null
+          stripe_session_id?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      goal_progress: {
+        Row: {
+          created_at: string
+          goal_id: string
+          id: string
+          logged_at: string
+          notes: string | null
+          progress_value: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          goal_id: string
+          id?: string
+          logged_at?: string
+          notes?: string | null
+          progress_value?: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          goal_id?: string
+          id?: string
+          logged_at?: string
+          notes?: string | null
+          progress_value?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "goal_progress_goal_id_fkey"
+            columns: ["goal_id"]
+            isOneToOne: false
+            referencedRelation: "wellness_goals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       journal_entries: {
         Row: {
           content: string
@@ -342,6 +564,33 @@ export type Database = {
         }
         Relationships: []
       }
+      weekly_reports: {
+        Row: {
+          id: string
+          report_data: Json
+          sent_at: string
+          user_id: string
+          week_end: string
+          week_start: string
+        }
+        Insert: {
+          id?: string
+          report_data: Json
+          sent_at?: string
+          user_id: string
+          week_end: string
+          week_start: string
+        }
+        Update: {
+          id?: string
+          report_data?: Json
+          sent_at?: string
+          user_id?: string
+          week_end?: string
+          week_start?: string
+        }
+        Relationships: []
+      }
       wellness_challenges: {
         Row: {
           badge_reward: string | null
@@ -381,6 +630,54 @@ export type Database = {
           points_per_day?: number
           start_date?: string | null
           title?: string
+        }
+        Relationships: []
+      }
+      wellness_goals: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          current_value: number
+          description: string | null
+          frequency: string
+          goal_type: string
+          id: string
+          is_completed: boolean
+          target_value: number
+          title: string
+          unit: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          current_value?: number
+          description?: string | null
+          frequency?: string
+          goal_type: string
+          id?: string
+          is_completed?: boolean
+          target_value?: number
+          title: string
+          unit?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          current_value?: number
+          description?: string | null
+          frequency?: string
+          goal_type?: string
+          id?: string
+          is_completed?: boolean
+          target_value?: number
+          title?: string
+          unit?: string
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
