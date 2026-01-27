@@ -44,7 +44,7 @@ const Footer = () => {
           <div>
             <h4 className="font-display font-semibold mb-4">Quick Links</h4>
             <ul className="space-y-2">
-              {["About", "Resources", "Circles", "Crisis Help"].map((link) => (
+              {["About", "Resources", "Circles", "Goals", "Crisis Help"].map((link) => (
                 <li key={link}>
                   <Link
                     to={`/${link.toLowerCase().replace(" ", "-")}`}
@@ -54,6 +54,14 @@ const Footer = () => {
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link
+                  to="/donate"
+                  className="text-muted-foreground text-sm hover:text-primary transition-colors"
+                >
+                  Support Us ❤️
+                </Link>
+              </li>
             </ul>
           </div>
 

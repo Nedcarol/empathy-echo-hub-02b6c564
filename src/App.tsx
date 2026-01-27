@@ -15,6 +15,9 @@ import Companion from "./pages/Companion";
 import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
 import Meditation from "./pages/Meditation";
+import SupportWall from "./pages/SupportWall";
+import Goals from "./pages/Goals";
+import Donate from "./pages/Donate";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -38,6 +41,9 @@ const App = () => (
             <Route path="/auth" element={<Auth />} />
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/meditation" element={<Meditation />} />
+            <Route path="/support-wall" element={<SupportWall />} />
+            <Route path="/goals" element={<Goals />} />
+            <Route path="/donate" element={<Donate />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

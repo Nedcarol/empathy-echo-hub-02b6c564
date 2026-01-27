@@ -16,9 +16,10 @@ const Header = () => {
     { name: "Resources", path: "/resources" },
     { name: "Circles", path: "/circles" },
     { name: "Challenges", path: "/challenges" },
+    { name: "Goals", path: "/goals" },
+    { name: "Support Wall", path: "/support-wall" },
     { name: "Meditation", path: "/meditation" },
     { name: "Crisis Help", path: "/crisis" },
-    { name: "Contact", path: "/contact" },
   ];
 
   const isActive = (path: string) => location.pathname === path;
